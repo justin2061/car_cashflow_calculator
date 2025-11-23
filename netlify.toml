@@ -1,0 +1,13 @@
+[build]
+  publish = "."
+  command = ""
+
+[[redirects]]
+  from = "/"
+  to = "/car_cashflow_calculator.html"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/car_cashflow_calculator.html"
+  status = 200
