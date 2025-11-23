@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>車輛現金流比較計算器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .input-group {
+            margin-bottom: 1rem;
+        }
+        .input-label {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-weight: 500;
+            color: #374151;
+        }
+        .input-field {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            background-color: white;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        .section-header {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #1f2937;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 0.5rem;
+        }
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+        }
+        .result-table th,
+        .result-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .result-table th {
+            background-color: #f9fafb;
+            font-weight: 600;
+            color: #374151;
+        }
+        .result-table tbody tr:hover {
+            background-color: #fffbeb;
+        }
+        .highlight-row {
+            background-color: #fef3c7 !important;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        .highlight-row:hover {
+            background-color: #fde68a !important;
+        }
+        .btn-calculate {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);
+        }
+        .btn-calculate:hover {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            box-shadow: 0 6px 8px rgba(59, 130, 246, 0.4);
+            transform: translateY(-2px);
+        }
+        .btn-calculate:active {
+            transform: translateY(0);
+        }
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1.5rem;
+        }
+        .alert-success {
+            background-color: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        .alert-info {
+            background-color: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+        .text-red-600 {
+            color: #dc2626;
+            font-weight: 600;
+        }
+        .text-green-600 {
+            color: #16a34a;
+            font-weight: 600;
+        }
+        .bg-blue-50 {
+            background-color: #eff6ff;
+        }
+        .bg-green-50 {
+            background-color: #f0fdf4;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+        <!-- Header -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">車輛真實每月總現金流比較</h1>
+            <p class="text-gray-600">此工具可幫助您比較兩輛車的真實每月總現金流,考慮貸款還款、能源成本、保險費用和保養費用</p>
+        </div>
+
+        <!-- Vehicle Comparison Section -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <!-- Vehicle A Settings -->
+            <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-md p-6">
+                <div class="section-header bg-blue-600 text-white -mx-6 -mt-6 px-6 py-3 rounded-t-lg mb-4">
+                    車輛 A 設定
+                </div>
+                <div class="input-group">
+                    <label class="input-label">車輛名稱</label>
+                    <input type="text" id="vehicleAName" class="input-field" value="Luxgen n7">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">車輛價格 (NTD)</label>
+                    <input type="number" id="vehicleAPrice" class="input-field" value="1200000" step="10000">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">頭期款 (NTD)</label>
+                    <input type="number" id="vehicleADownPayment" class="input-field" value="200000" step="10000">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">貸款利率 (%)</label>
+                    <input type="number" id="vehicleALoanRate" class="input-field" value="2.0" step="0.1">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">貸款期數 (月)</label>
+                    <input type="number" id="vehicleALoanTerm" class="input-field" value="72" step="12">
+                </div>
+                <div class="input-group">
+                    <label class="input-label flex items-center">
+                        <input type="checkbox" id="vehicleAIsEV" class="mr-2" checked onchange="updateVehicleType('A')">
+                        電動車
+                    </label>
+                </div>
+            </div>
+
+            <!-- Vehicle B Settings -->
+            <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-lg shadow-md p-6">
+                <div class="section-header bg-green-600 text-white -mx-6 -mt-6 px-6 py-3 rounded-t-lg mb-4">
+                    車輛 B 設定
+                </div>
+                <div class="input-group">
+                    <label class="input-label">車輛名稱</label>
+                    <input type="text" id="vehicleBName" class="input-field" value="MG G50 Plus">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">車輛價格 (NTD)</label>
+                    <input type="number" id="vehicleBPrice" class="input-field" value="985000" step="10000">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">頭期款 (NTD)</label>
+                    <input type="number" id="vehicleBDownPayment" class="input-field" value="200000" step="10000">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">貸款利率 (%)</label>
+                    <input type="number" id="vehicleBLoanRate" class="input-field" value="1.99" step="0.1">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">貸款期數 (月)</label>
+                    <input type="number" id="vehicleBLoanTerm" class="input-field" value="72" step="12">
+                </div>
+                <div class="input-group">
+                    <label class="input-label flex items-center">
+                        <input type="checkbox" id="vehicleBIsEV" class="mr-2" onchange="updateVehicleType('B')">
+                        電動車
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Common Settings Section -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <div class="section-header">共同參數設定</div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Energy Cost Settings -->
+                <div>
+                    <h4 class="font-semibold text-gray-700 mb-3">能源成本</h4>
+                    <div class="input-group">
+                        <label class="input-label">電價 (NTD/kWh)</label>
+                        <input type="number" id="evEnergyPrice" class="input-field" value="4.8" step="0.1">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">電動車電耗 (km/kWh)</label>
+                        <input type="number" id="evEfficiency" class="input-field" value="6.5" step="0.1">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">油價 (NTD/L)</label>
+                        <input type="number" id="iceEnergyPrice" class="input-field" value="30.0" step="1.0">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">燃油車油耗 (km/L)</label>
+                        <input type="number" id="iceEfficiency" class="input-field" value="13.0" step="0.1">
+                    </div>
+                </div>
+
+                <!-- Mileage Settings -->
+                <div>
+                    <h4 class="font-semibold text-gray-700 mb-3">行駛里程</h4>
+                    <div class="input-group">
+                        <label class="input-label">每月行駛里程 (km)</label>
+                        <input type="number" id="monthlyMileage" class="input-field" value="1250" step="100">
+                    </div>
+                </div>
+
+                <!-- Insurance Settings -->
+                <div>
+                    <h4 class="font-semibold text-gray-700 mb-3">保險費用</h4>
+                    <div class="input-group">
+                        <label class="input-label">電動車年保費 (NTD)</label>
+                        <input type="number" id="evInsuranceAnnual" class="input-field" value="51000" step="1000">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">燃油車年保費 (NTD)</label>
+                        <input type="number" id="iceInsuranceAnnual" class="input-field" value="35000" step="1000">
+                    </div>
+                </div>
+
+                <!-- Maintenance Settings -->
+                <div>
+                    <h4 class="font-semibold text-gray-700 mb-3">保養費用</h4>
+                    <div class="input-group">
+                        <label class="input-label">電動車年保養 (NTD)</label>
+                        <input type="number" id="evMaintenanceAnnual" class="input-field" value="4000" step="500">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">燃油車年保養 (NTD)</label>
+                        <input type="number" id="iceMaintenanceAnnual" class="input-field" value="7000" step="500">
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-calculate mt-6" onclick="calculateCashflow()">
+                <span class="text-lg">💰 計算現金流比較</span>
+            </button>
+        </div>
+
+        <!-- Results Section -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div id="resultsSection" style="display: none;">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">真實每月總現金流比較結果</h2>
+                
+                <div class="overflow-x-auto">
+                    <table class="result-table">
+                        <thead>
+                            <tr>
+                                <th>成本項目</th>
+                                <th id="headerVehicleA" class="bg-blue-50">車輛 A</th>
+                                <th id="headerVehicleB" class="bg-green-50">車輛 B</th>
+                                <th>差異</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="conclusionAlert"></div>
+
+                <div class="mt-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3">計算說明</h3>
+                    <ol class="list-decimal list-inside text-gray-700 space-y-2">
+                        <li><strong>每月貸款還款</strong>:根據貸款金額、利率和期數計算得出</li>
+                        <li><strong>每月能源成本</strong>:根據行駛里程和能源效率計算</li>
+                        <li><strong>每月保險費用</strong>:年保險費用除以12個月</li>
+                        <li><strong>每月保養費用</strong>:年保養費用除以12個月</li>
+                        <li><strong>真實每月總現金流</strong>:以上四項費用的總和</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div id="instructionsSection">
+                <div class="alert alert-info">
+                    <h3 class="text-lg font-semibold mb-2">使用說明</h3>
+                    <ol class="list-decimal list-inside space-y-2">
+                        <li>在上方並排的區域設定兩輛車的基本參數,方便直接比較</li>
+                        <li>勾選「電動車」選項可自動套用對應的能源和保養成本</li>
+                        <li>在共同參數區域調整能源價格、保險費用等參數</li>
+                        <li>點擊「計算現金流比較」按鈕查看詳細結果</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 計算貸款月付額
+        function calculateMonthlyPayment(principal, annualRate, months) {
+            if (principal <= 0 || months <= 0) {
+                return 0;
+            }
+            const monthlyRate = annualRate / 100 / 12;
+            if (monthlyRate === 0) {
+                return principal / months;
+            }
+            return (principal * (monthlyRate * Math.pow(1 + monthlyRate, months)) / 
+                    (Math.pow(1 + monthlyRate, months) - 1));
+        }
+
+        // 計算能源成本
+        function calculateEnergyCost(mileage, efficiency, pricePerUnit, isEV) {
+            if (isEV) {
+                // 電動車:里程/電耗*電價
+                const kwhNeeded = mileage / efficiency;
+                return kwhNeeded * pricePerUnit;
+            } else {
+                // 燃油車:里程/油耗*油價
+                const litersNeeded = mileage / efficiency;
+                return litersNeeded * pricePerUnit;
+            }
+        }
+
+        // 格式化數字為千分位
+        function formatNumber(num) {
+            return Math.round(num).toLocaleString('zh-TW');
+        }
+
+        // 更新車輛類型
+        function updateVehicleType(vehicle) {
+            // 這個函數可以在未來擴展,例如自動調整某些預設值
+            console.log(`Vehicle ${vehicle} type updated`);
+        }
+
+        // 計算現金流
+        function calculateCashflow() {
+            // 獲取所有輸入值
+            const vehicleAName = document.getElementById('vehicleAName').value;
+            const vehicleAPrice = parseFloat(document.getElementById('vehicleAPrice').value);
+            const vehicleADownPayment = parseFloat(document.getElementById('vehicleADownPayment').value);
+            const vehicleALoanRate = parseFloat(document.getElementById('vehicleALoanRate').value);
+            const vehicleALoanTerm = parseFloat(document.getElementById('vehicleALoanTerm').value);
+            const vehicleAIsEV = document.getElementById('vehicleAIsEV').checked;
+
+            const vehicleBName = document.getElementById('vehicleBName').value;
+            const vehicleBPrice = parseFloat(document.getElementById('vehicleBPrice').value);
+            const vehicleBDownPayment = parseFloat(document.getElementById('vehicleBDownPayment').value);
+            const vehicleBLoanRate = parseFloat(document.getElementById('vehicleBLoanRate').value);
+            const vehicleBLoanTerm = parseFloat(document.getElementById('vehicleBLoanTerm').value);
+            const vehicleBIsEV = document.getElementById('vehicleBIsEV').checked;
+
+            const evEnergyPrice = parseFloat(document.getElementById('evEnergyPrice').value);
+            const evEfficiency = parseFloat(document.getElementById('evEfficiency').value);
+            const iceEnergyPrice = parseFloat(document.getElementById('iceEnergyPrice').value);
+            const iceEfficiency = parseFloat(document.getElementById('iceEfficiency').value);
+
+            const monthlyMileage = parseFloat(document.getElementById('monthlyMileage').value);
+            const evInsuranceAnnual = parseFloat(document.getElementById('evInsuranceAnnual').value);
+            const iceInsuranceAnnual = parseFloat(document.getElementById('iceInsuranceAnnual').value);
+            const evMaintenanceAnnual = parseFloat(document.getElementById('evMaintenanceAnnual').value);
+            const iceMaintenanceAnnual = parseFloat(document.getElementById('iceMaintenanceAnnual').value);
+
+            // 計算車輛 A
+            const vehicleALoanAmount = vehicleAPrice - vehicleADownPayment;
+            const vehicleAMonthlyPayment = calculateMonthlyPayment(vehicleALoanAmount, vehicleALoanRate, vehicleALoanTerm);
+            const vehicleAEnergyCost = vehicleAIsEV 
+                ? calculateEnergyCost(monthlyMileage, evEfficiency, evEnergyPrice, true)
+                : calculateEnergyCost(monthlyMileage, iceEfficiency, iceEnergyPrice, false);
+            const vehicleAInsurance = (vehicleAIsEV ? evInsuranceAnnual : iceInsuranceAnnual) / 12;
+            const vehicleAMaintenance = (vehicleAIsEV ? evMaintenanceAnnual : iceMaintenanceAnnual) / 12;
+            const vehicleATotalCashflow = vehicleAMonthlyPayment + vehicleAEnergyCost + vehicleAInsurance + vehicleAMaintenance;
+
+            // 計算車輛 B
+            const vehicleBLoanAmount = vehicleBPrice - vehicleBDownPayment;
+            const vehicleBMonthlyPayment = calculateMonthlyPayment(vehicleBLoanAmount, vehicleBLoanRate, vehicleBLoanTerm);
+            const vehicleBEnergyCost = vehicleBIsEV 
+                ? calculateEnergyCost(monthlyMileage, evEfficiency, evEnergyPrice, true)
+                : calculateEnergyCost(monthlyMileage, iceEfficiency, iceEnergyPrice, false);
+            const vehicleBInsurance = (vehicleBIsEV ? evInsuranceAnnual : iceInsuranceAnnual) / 12;
+            const vehicleBMaintenance = (vehicleBIsEV ? evMaintenanceAnnual : iceMaintenanceAnnual) / 12;
+            const vehicleBTotalCashflow = vehicleBMonthlyPayment + vehicleBEnergyCost + vehicleBInsurance + vehicleBMaintenance;
+
+            // 更新表格標題
+            const vehicleAType = vehicleAIsEV ? ' (電動車)' : ' (燃油車)';
+            const vehicleBType = vehicleBIsEV ? ' (電動車)' : ' (燃油車)';
+            document.getElementById('headerVehicleA').textContent = vehicleAName + vehicleAType;
+            document.getElementById('headerVehicleB').textContent = vehicleBName + vehicleBType;
+
+            // 構建結果表格
+            const tableData = [
+                {
+                    label: '貸款本金',
+                    valueA: vehicleALoanAmount,
+                    valueB: vehicleBLoanAmount,
+                    showDiff: true
+                },
+                {
+                    label: '每月貸款還款',
+                    valueA: vehicleAMonthlyPayment,
+                    valueB: vehicleBMonthlyPayment,
+                    showDiff: true
+                },
+                {
+                    label: '每月能源成本',
+                    valueA: vehicleAEnergyCost,
+                    valueB: vehicleBEnergyCost,
+                    showDiff: true
+                },
+                {
+                    label: '每月保險費用',
+                    valueA: vehicleAInsurance,
+                    valueB: vehicleBInsurance,
+                    showDiff: true
+                },
+                {
+                    label: '每月保養費用',
+                    valueA: vehicleAMaintenance,
+                    valueB: vehicleBMaintenance,
+                    showDiff: true
+                },
+                {
+                    label: '真實每月總現金流',
+                    valueA: vehicleATotalCashflow,
+                    valueB: vehicleBTotalCashflow,
+                    showDiff: true,
+                    highlight: true
+                }
+            ];
+
+            // 生成表格內容
+            let tableHTML = '';
+            tableData.forEach(row => {
+                const diff = row.valueA - row.valueB;
+                const rowClass = row.highlight ? 'highlight-row' : '';
+                const diffColor = diff > 0 ? 'text-red-600' : (diff < 0 ? 'text-green-600' : '');
+                tableHTML += `
+                    <tr class="${rowClass}">
+                        <td>${row.label}</td>
+                        <td class="bg-blue-50">${formatNumber(row.valueA)} NTD</td>
+                        <td class="bg-green-50">${formatNumber(row.valueB)} NTD</td>
+                        <td class="${diffColor}">${row.showDiff ? formatNumber(diff) + ' NTD' : ''}</td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('resultsTableBody').innerHTML = tableHTML;
+
+            // 顯示結論
+            const difference = vehicleATotalCashflow - vehicleBTotalCashflow;
+            let conclusionHTML = '';
+            if (difference > 0) {
+                conclusionHTML = `
+                    <div class="alert alert-success">
+                        <strong>${vehicleBName}</strong> 的每月現金流較低,比 <strong>${vehicleAName}</strong> 每月節省 <strong>${formatNumber(Math.abs(difference))} NTD</strong>
+                    </div>
+                `;
+            } else if (difference < 0) {
+                conclusionHTML = `
+                    <div class="alert alert-success">
+                        <strong>${vehicleAName}</strong> 的每月現金流較低,比 <strong>${vehicleBName}</strong> 每月節省 <strong>${formatNumber(Math.abs(difference))} NTD</strong>
+                    </div>
+                `;
+            } else {
+                conclusionHTML = `
+                    <div class="alert alert-info">
+                        兩輛車的每月現金流相同
+                    </div>
+                `;
+            }
+
+            document.getElementById('conclusionAlert').innerHTML = conclusionHTML;
+
+            // 顯示結果區域,隱藏說明
+            document.getElementById('resultsSection').style.display = 'block';
+            document.getElementById('instructionsSection').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
